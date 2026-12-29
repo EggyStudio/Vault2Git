@@ -1,0 +1,10 @@
+{
+	"id": "vault-git",
+	"name": "Vault2Git",
+	"version": "1.0.0",
+	"minAppVersion": "1.11.4",
+	"description": "Sync your vault with a GitHub repository on mobile and desktop, and clean up empty folders and files.",
+	"author": "EggyStudio",
+	"authorUrl": "https://github.com/EggyStudio",
+	"isDesktopOnly": false
+}

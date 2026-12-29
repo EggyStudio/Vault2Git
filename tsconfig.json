@@ -1,0 +1,35 @@
+{
+	"compilerOptions": {
+		"allowSyntheticDefaultImports": true,
+		"paths": {
+			"@/*": ["./src/*"],
+			"@main": ["./main"]
+		},
+		"inlineSourceMap": true,
+		"inlineSources": true,
+		"module": "ESNext",
+		"target": "ES6",
+		"allowJs": true,
+		"noImplicitAny": true,
+		"moduleResolution": "bundler",
+		"importHelpers": true,
+		"isolatedModules": true,
+		"strict": true,
+		"noEmit": true,
+		"noUnusedLocals": true,
+		"lib": [
+			"DOM",
+			"ES5",
+			"ES6",
+			"ES7",
+			"ES2022.Error"
+		],
+		"types": [
+			"node"
+		]
+	},
+	"include": [
+		"**/*.ts",
+		"**/*.mts"
+	]
+}

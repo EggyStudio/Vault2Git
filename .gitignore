@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Obsidian vault
+.obsidian/
+
+# The bundle, which the release workflow builds and attaches to each release
+main.js
+*.map
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.iml
+
+# Test output
+coverage/
+test-results/
+.vitest/
+
+# Plugin settings (when symlinked into a vault)
+data.json
+
+# Local deploy target (path into your own vault)
+deploy.local.json
+
+# Pictures made while working, kept out of the repository
+.github/dump/
