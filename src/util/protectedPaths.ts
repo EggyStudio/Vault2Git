@@ -1,19 +1,21 @@
 /**
- * Hard denylist for `.obsidian/` paths, content never fetched or inspected
+ * Hard denylist for config folder paths (`Vault#configDir`, usually `.obsidian/`), content never
+ * fetched or inspected
  * regardless of git content (git-as-mask, see docs/sync-logic.md § Protected Paths).
  * The path itself may still be named in diagnostic logs to explain the exclusion
  * (see `Fit.classifyObsidianPathsForLog`'s `hardDenylisted` bucket), only its
  * content is off-limits.
  */
 
-const PLUGIN_MANAGED_ASSET = /^\.obsidian\/plugins\/[^/]+\/(main\.js|manifest\.json|styles\.css)$/;
+// The patterns below match the part of a path inside the config folder (see `withinConfigDir`).
+const PLUGIN_MANAGED_ASSET = /^plugins\/[^/]+\/(main\.js|manifest\.json|styles\.css)$/;
 
 // A plugin dev's own node_modules/ checked into their plugin dir, never something anyone
 // intends to track/push, scoped to plugin dirs specifically (not a blanket anywhere-in-vault
 // match, which would misfire on a legitimately-named vault folder or note). Both regexes
 // below derive from the same root pattern so the sync-time exclusion and the scan-time
 // pruning root (`isPluginNodeModulesRoot`) can't drift apart.
-const PLUGIN_NODE_MODULES_ROOT_SOURCE = String.raw`^\.obsidian\/plugins\/[^/]+\/node_modules`;
+const PLUGIN_NODE_MODULES_ROOT_SOURCE = String.raw`^plugins\/[^/]+\/node_modules`;
 const PLUGIN_NODE_MODULES = new RegExp(`${PLUGIN_NODE_MODULES_ROOT_SOURCE}\\/`);
 const PLUGIN_NODE_MODULES_ROOT = new RegExp(`${PLUGIN_NODE_MODULES_ROOT_SOURCE}$`);
 
@@ -24,8 +26,9 @@ const PLUGIN_NODE_MODULES_ROOT = new RegExp(`${PLUGIN_NODE_MODULES_ROOT_SOURCE}$
  * no "safe subset of fields" concept applies. FIT's own data.json is NOT here, see
  * `FIT_OWN_SETTINGS_DENYLIST` below, its field denylist instead.
  */
-export function isHardDenylistedObsidianPath(path: string): boolean {
-	return PLUGIN_MANAGED_ASSET.test(path) || PLUGIN_NODE_MODULES.test(path);
+export function isHardDenylistedObsidianPath(path: string, configDir: string): boolean {
+	const inner = withinConfigDir(path, configDir);
+	return inner !== null && (PLUGIN_MANAGED_ASSET.test(inner) || PLUGIN_NODE_MODULES.test(inner));
 }
 
 /**
@@ -35,8 +38,15 @@ export function isHardDenylistedObsidianPath(path: string): boolean {
  * paths *under* the root and remains the sync gate however a path was discovered (local
  * scan, tracked-path probe, or remote tree state); this only keeps the scan from walking in.
  */
-export function isPluginNodeModulesRoot(path: string): boolean {
-	return PLUGIN_NODE_MODULES_ROOT.test(path);
+export function isPluginNodeModulesRoot(path: string, configDir: string): boolean {
+	const inner = withinConfigDir(path, configDir);
+	return inner !== null && PLUGIN_NODE_MODULES_ROOT.test(inner);
+}
+
+/** The part of `path` below the config folder, or null when `path` lies outside it. */
+function withinConfigDir(path: string, configDir: string): string | null {
+	const prefix = `${configDir}/`;
+	return path.startsWith(prefix) ? path.slice(prefix.length) : null;
 }
 
 /**

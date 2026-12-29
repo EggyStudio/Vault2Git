@@ -39,9 +39,9 @@ export default class FitSettingTab extends PluginSettingTab {
 	existingRepos: Array<string>;
 	existingBranches: Array<string>;
 	repoLink: string;
-	private saveSettingsDebounceTimer: ReturnType<typeof setTimeout> | null = null;
-	private refreshDebounceTimer: ReturnType<typeof setTimeout> | null = null;
-	private repoFetchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+	private saveSettingsDebounceTimer: number | null = null;
+	private refreshDebounceTimer: number | null = null;
+	private repoFetchDebounceTimer: number | null = null;
 	private suggestedOwners: Array<string> = [];
 	private authenticateButtonComponent: { setDisabled: (disabled: boolean) => void } | null = null;
 	private refreshButton: HTMLElement | null = null;
@@ -124,12 +124,12 @@ export default class FitSettingTab extends PluginSettingTab {
 	 * Waits 500ms after user stops typing before saving.
 	 */
 	private debouncedSaveSettings = () => {
-		if (this.saveSettingsDebounceTimer) {
-			clearTimeout(this.saveSettingsDebounceTimer);
+		if (this.saveSettingsDebounceTimer !== null) {
+			window.clearTimeout(this.saveSettingsDebounceTimer);
 		}
-		this.saveSettingsDebounceTimer = setTimeout(async () => {
+		this.saveSettingsDebounceTimer = window.setTimeout(() => {
 			this.saveSettingsDebounceTimer = null;
-			await this.plugin.saveSettings();
+			void this.plugin.saveSettings();
 		}, 500);
 	};
 
@@ -138,42 +138,45 @@ export default class FitSettingTab extends PluginSettingTab {
 	 * Waits 500ms after user stops typing before fetching repos to avoid performance issues.
 	 */
 	private debouncedFetchReposForOwner = (owner: string) => {
-		if (this.repoFetchDebounceTimer) {
-			clearTimeout(this.repoFetchDebounceTimer);
+		if (this.repoFetchDebounceTimer !== null) {
+			window.clearTimeout(this.repoFetchDebounceTimer);
 		}
-		this.repoFetchDebounceTimer = setTimeout(async () => {
+		this.repoFetchDebounceTimer = window.setTimeout(() => {
 			this.repoFetchDebounceTimer = null;
-			if (owner && this.plugin.githubConnection) {
-				try {
-					this.existingRepos = await this.plugin.githubConnection.getReposForOwner(owner);
-					if (this.repoSuggest) {
-						this.repoSuggest.updateSuggestions(this.existingRepos);
-					}
-				} catch (error) {
-					const errorMsg = error instanceof Error ? error.message : String(error);
-					this.plugin.logger.log(`[FitSettings] Could not fetch repos for owner '${owner}': ${errorMsg}`, { error });
-					this.existingRepos = [];
-					if (this.repoSuggest) {
-						this.repoSuggest.updateSuggestions([]);
-					}
-				}
-			}
+			void this.fetchReposForOwner(owner);
 		}, 500);
 	};
+
+	private async fetchReposForOwner(owner: string): Promise<void> {
+		if (!owner || !this.plugin.githubConnection) return;
+		try {
+			this.existingRepos = await this.plugin.githubConnection.getReposForOwner(owner);
+			if (this.repoSuggest) {
+				this.repoSuggest.updateSuggestions(this.existingRepos);
+			}
+		} catch (error) {
+			const errorMsg = error instanceof Error ? error.message : String(error);
+			this.plugin.logger.log(`[FitSettings] Could not fetch repos for owner '${owner}': ${errorMsg}`, { error });
+			this.existingRepos = [];
+			if (this.repoSuggest) {
+				this.repoSuggest.updateSuggestions([]);
+			}
+		}
+	}
 
 	/**
 	 * Debounced refresh for repo owner/name changes.
 	 * Waits 500ms after user stops typing before fetching branches.
 	 */
 	private debouncedRefreshBranches = () => {
-		if (this.refreshDebounceTimer) {
-			clearTimeout(this.refreshDebounceTimer);
+		if (this.refreshDebounceTimer !== null) {
+			window.clearTimeout(this.refreshDebounceTimer);
 		}
-		this.refreshDebounceTimer = setTimeout(async () => {
+		this.refreshDebounceTimer = window.setTimeout(() => {
 			this.refreshDebounceTimer = null;
 			// Only refresh if both owner and repo are filled in
 			if (this.plugin.settings.owner && this.plugin.settings.repo) {
-				await this.refreshFields('branch(1)');
+				void this.refreshFields('branch(1)');
 			}
 		}, 500);
 	};
@@ -292,7 +295,7 @@ export default class FitSettingTab extends PluginSettingTab {
 				}));
 		this.authUserSetting.nameEl.addClass('fit-avatar-container');
 		this.authUserAvatar = this.authUserSetting.nameEl.createDiv({cls: 'fit-avatar-container empty'});
-		this.authUserHandle = this.authUserSetting.nameEl.createEl('span', {cls: 'fit-github-handle'});
+		this.authUserHandle = this.authUserSetting.nameEl.createSpan({cls: 'fit-github-handle'});
 		this.authUserHandle.setText("Unauthenticated");
 
 		// Try to get authenticated user info from GitHubConnection (cached)
@@ -523,7 +526,8 @@ export default class FitSettingTab extends PluginSettingTab {
 		function message(notice: FitNotice, string: string, error: unknown = null) {
 			const loggerPrefix = "[FitSettings] ";
 			if (error) {
-				const msg = error instanceof Error ? error.message : String(error);
+				const msg = error instanceof Error ? error.message
+					: typeof error === 'string' ? error : JSON.stringify(error);
 				fitLogger.log(loggerPrefix + string, error);
 				notice.setMessage(`${string}: ${msg}`, true);
 			} else {
@@ -832,9 +836,9 @@ export default class FitSettingTab extends PluginSettingTab {
 			.setName("Deleted notes go to")
 			.setDesc("Where empty notes end up. Empty folders are removed directly, since they hold nothing.")
 			.addDropdown(dropdown => dropdown
+				.addOption('obsidian-option', 'As set in Obsidian (Files and links)')
 				.addOption('system', 'System trash')
 				.addOption('obsidian', 'Obsidian trash (.trash folder)')
-				.addOption('obsidian-option', 'As set in Obsidian (Files and links)')
 				.addOption('permanent', 'Delete permanently')
 				.setValue(cleanup().trashDestination)
 				.onChange(async (value) => {
@@ -887,9 +891,10 @@ export default class FitSettingTab extends PluginSettingTab {
 	 */
 	obsidianSyncInfoBlock = async () => {
 		const {containerEl} = this;
+		const configPrefix = `${this.app.vault.configDir}/`;
 
-		const headingDesc = document.createDocumentFragment();
-		headingDesc.createSpan({ text: 'A protected .obsidian/ path only syncs if it is present in your remote repo, a supported file type, and not on the hard denylist. See ' });
+		const headingDesc = createFragment();
+		headingDesc.createSpan({ text: `A protected ${configPrefix} path only syncs if it is present in your remote repo, a supported file type, and not on the hard denylist. See ` });
 		headingDesc.createEl('a', {
 			text: 'Advanced sync configuration',
 			href: 'https://github.com/joshuakto/fit#advanced-sync-configuration'
@@ -903,8 +908,8 @@ export default class FitSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName("Sync Obsidian config")
-			.setDesc("Off: Vault2Git never reads, uploads or downloads anything in .obsidian/, even if the repository holds such files. " +
-				"On: .obsidian/ files that exist in the repository are synced as described above. " +
+			.setDesc(`Off: Vault2Git never reads, uploads or downloads anything in ${configPrefix}, even if the repository holds such files. ` +
+				`On: ${configPrefix} files that exist in the repository are synced as described above. ` +
 				"Plugin lists and plugin settings then travel between all devices, including desktop-only plugins on mobile.")
 			.addToggle(toggle => toggle
 				.setValue(this.plugin.settings.syncObsidianConfig)
@@ -917,10 +922,10 @@ export default class FitSettingTab extends PluginSettingTab {
 		const fit = this.plugin.fit;
 		const enabled = fit.trackedObsidianPaths().some(path => fit.isEligibleForTracking(path));
 
-		const statusDesc = document.createDocumentFragment();
+		const statusDesc = createFragment();
 		statusDesc.createSpan({ text: enabled
-			? 'Enabled, at least one .obsidian/ path is tracked and configured to sync.'
-			: 'Disabled, no .obsidian/ path is currently both tracked and configured with format: "text".' });
+			? `Enabled, at least one ${configPrefix} path is tracked and configured to sync.`
+			: `Disabled, no ${configPrefix} path is currently both tracked and configured with format: "text".` });
 		statusDesc.createEl('br');
 		statusDesc.createSpan({ text: 'For details on what is or isn\'t syncing, run ' });
 		statusDesc.createEl('code', { text: 'Vault2Git: Explain sync status' });
@@ -930,7 +935,7 @@ export default class FitSettingTab extends PluginSettingTab {
 			.setName('Status')
 			.setDesc(statusDesc);
 
-		const fitAttributesDesc = document.createDocumentFragment();
+		const fitAttributesDesc = createFragment();
 		fitAttributesDesc.createEl('code', { text: FITATTRIBUTES_PATH });
 		fitAttributesDesc.createSpan({ text: ' is a vault-root file configuring per-path sync behavior such as the sync "format".' });
 
@@ -987,7 +992,7 @@ export default class FitSettingTab extends PluginSettingTab {
 				extraEl?.hide();
 			}
 
-			showInput.addEventListener("change", async () => {
+			const showPreview = async () => {
 				await setValue(true);
 				previewEl.empty();
 				renderPreview(previewEl);
@@ -997,11 +1002,17 @@ export default class FitSettingTab extends PluginSettingTab {
 					renderExtra(extraEl);
 					extraEl.show();
 				}
-			});
-			hideInput.addEventListener("change", async () => {
+			};
+			const hidePreview = async () => {
 				await setValue(false);
 				previewEl.hide();
 				extraEl?.hide();
+			};
+			showInput.addEventListener("change", () => {
+				void showPreview();
+			});
+			hideInput.addEventListener("change", () => {
+				void hidePreview();
 			});
 		};
 
@@ -1222,17 +1233,23 @@ export default class FitSettingTab extends PluginSettingTab {
 	};
 
 
-	async display(): Promise<void> {
+	display(): void {
+		void this.render();
+	}
+
+	// Obsidian ignores what display() returns, so the async part runs here
+	private async render(): Promise<void> {
 		const {containerEl} = this;
 
 		containerEl.empty();
 
 		this.githubUserInfoBlock();
-		this.repoInfoBlock();
+		// Not awaited, so the blocks below render while the repo list loads
+		void this.repoInfoBlock();
 		this.localConfigBlock();
 		await this.obsidianSyncInfoBlock();
 		this.cleanupBlock();
 		this.noticeConfigBlock();
-		this.refreshFields("withCache");
+		void this.refreshFields("withCache");
 	}
 }

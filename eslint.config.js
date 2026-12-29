@@ -55,6 +55,13 @@ export default [
 			globals: {
 				...globals.node,
 				...globals.browser,
+				// DOM helpers Obsidian declares on the window (obsidian.d.ts)
+				createEl: 'readonly',
+				createDiv: 'readonly',
+				createSpan: 'readonly',
+				createFragment: 'readonly',
+				activeDocument: 'readonly',
+				activeWindow: 'readonly',
 			},
 		},
 		plugins: {

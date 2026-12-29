@@ -22,7 +22,7 @@ export function showFileChanges(
 	const fileOpsNotice = new Notice("", durationMs);
 	records.map(recordSet => {
 		if (recordSet.changes.length === 0) {return;}
-		const heading = fileOpsNotice.noticeEl.createEl("span", {
+		const heading = fileOpsNotice.messageEl.createSpan({
 			cls: "file-changes-heading"
 		});
 		heading.setText(`${recordSet.heading}\n`);
@@ -36,12 +36,12 @@ export function showFileChanges(
 		}
 		for (const [changeType, ops] of Object.entries(fileChanges)) {
 			if (ops.length === 0) {continue;}
-			const heading = fileOpsNotice.noticeEl.createEl("span");
+			const heading = fileOpsNotice.messageEl.createSpan();
 			heading.setText(`${changeType.charAt(0).toUpperCase() + changeType.slice(1).toLowerCase()}\n`);
 			heading.addClass(`file-changes-subheading`);
 			for (const op of ops) {
 				const path = op.path;
-				const listItem = fileOpsNotice.noticeEl.createEl("li", {
+				const listItem = fileOpsNotice.messageEl.createEl("li", {
 					cls: "file-update-row"
 				});
 				listItem.addClass(`file-${changeType}`);
@@ -81,16 +81,16 @@ export function showUnappliedConflicts(clashedFiles: Array<FileClash>): void {
 		REMOVED: "delete"
 	};
 	const conflictNotice = new Notice("", 0);
-	const heading = conflictNotice.noticeEl.createEl("span");
+	const heading = conflictNotice.messageEl.createSpan();
 	heading.setText(`Change conflicts:\n`);
 	heading.addClass(`file-changes-subheading`);
-	const conflictStatus = conflictNotice.noticeEl.createDiv({
+	const conflictStatus = conflictNotice.messageEl.createDiv({
 		cls: "file-conflict-row"
 	});
 	conflictStatus.createDiv().setText("Local");
 	conflictStatus.createDiv().setText("Remote");
 	for (const clash of clashedFiles) {
-		const conflictItem = conflictNotice.noticeEl.createDiv({
+		const conflictItem = conflictNotice.messageEl.createDiv({
 			cls: "file-conflict-row"
 		});
 		conflictItem.createDiv({
@@ -102,13 +102,13 @@ export function showUnappliedConflicts(clashedFiles: Array<FileClash>): void {
 			cls: `file-conflict-${remoteStatusMap[clash.remoteOp]}`
 		});
 	}
-	const footer = conflictNotice.noticeEl.createDiv({
+	const footer = conflictNotice.messageEl.createDiv({
 		cls: "file-conflict-row"
 	});
 	footer.setText("Note:");
 	footer.classList.add("vault-git-bold");
 	for (const note of conflictNoticeNotes(clashedFiles)) {
-		conflictNotice.noticeEl.createEl("li", {cls: "file-conflict-note"}).setText(note);
+		conflictNotice.messageEl.createEl("li", {cls: "file-conflict-note"}).setText(note);
 	}
 }
 

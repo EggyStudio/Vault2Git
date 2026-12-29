@@ -35,7 +35,7 @@ export async function withSlowOperationMonitoring<T>(
 	let completed = false;
 
 	// Schedule single warning if threshold exceeded
-	const warningTimer = setTimeout(() => {
+	const warningTimer = window.setTimeout(() => {
 		if (completed) return;
 
 		const thresholdSec = (warnAfterMs / 1000).toFixed(1);
@@ -49,11 +49,11 @@ export async function withSlowOperationMonitoring<T>(
 	try {
 		const result = await promise;
 		completed = true;
-		clearTimeout(warningTimer);
+		window.clearTimeout(warningTimer);
 		return result;
 	} catch (error) {
 		completed = true;
-		clearTimeout(warningTimer);
+		window.clearTimeout(warningTimer);
 		throw error;
 	}
 }

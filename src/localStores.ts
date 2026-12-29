@@ -56,7 +56,7 @@ export function parseLocalStore(data: Record<string, unknown> | null | undefined
 	return {
 		localShas: (d.localShas ?? {}) as unknown as FileStates,
 		// undefined if absent → omitted by JSON.stringify
-		localSha: d.localSha as unknown as FileStates | undefined,
+		localSha: d.localSha as FileStates | undefined,
 		lastFetchedCommitSha: (d.lastFetchedCommitSha ?? null) as unknown as CommitSha | null,
 		lastFetchedRemoteShas: (d.lastFetchedRemoteSha ?? d.lastFetchedRemoteShas ?? {}) as unknown as FileStates,
 		// consume legacy field → omitted by JSON.stringify

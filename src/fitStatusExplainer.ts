@@ -151,7 +151,7 @@ export function buildStatusExplanation(
 	if (snapshot.possiblyChangedSubsetScopePaths.length > 0) {
 		const n = snapshot.possiblyChangedSubsetScopePaths.length;
 		sections.push({
-			heading: `${n} .obsidian/ config path${n === 1 ? '' : 's'} changed since last sync (unconfirmed)`,
+			heading: `${n} config folder path${n === 1 ? '' : 's'} changed since last sync (unconfirmed)`,
 			description: "Vault2Git can't tell without syncing whether the change is in a synced field or a device-local one only. Run Vault2Git: Sync to check.",
 			items: snapshot.possiblyChangedSubsetScopePaths.map(c => ({
 				path: c.path,

@@ -41,7 +41,7 @@ export function handleCriticalError(
 	// Always log to console first (most reliable diagnostic channel)
 	try {
 		console.error(`[Fit] FATAL: ${context}:`, error);
-	} catch (_e) {
+	} catch {
 		// Console failure is extremely rare, but we continue with other channels
 	}
 
@@ -78,7 +78,7 @@ export function handleCriticalError(
 						originalError: errorMessage,
 						originalStack: errorStack
 					});
-				} catch (_logError) {
+				} catch {
 					// If logging also fails, fall through to console fallback
 				}
 			}
@@ -94,7 +94,7 @@ export function handleCriticalError(
 			if (noticeError !== null) {
 				console.error('[Fit] Additionally, failed to show error notice:', noticeError);
 			}
-		} catch (_consoleError) {
+		} catch {
 			// Ultimate fallback: if even console.error fails, there's nothing more we can do
 		}
 	}

@@ -18,6 +18,15 @@ describe('isHardDenylistedObsidianPath', () => {
 		{ name: 'node_modules dir itself inside a plugin dir', path: '.obsidian/plugins/some-plugin/node_modules', expected: false },
 		{ name: 'file merely named node_modules, not a directory', path: '.obsidian/plugins/some-plugin/node_modules.json', expected: false },
 	])('$name → $expected', ({ path, expected }) => {
-		expect(isHardDenylistedObsidianPath(path)).toBe(expected);
+		expect(isHardDenylistedObsidianPath(path, '.obsidian')).toBe(expected);
+	});
+
+	it.each([
+		{ name: 'plugin main.js in a custom config folder', path: '.config-alt/plugins/some-plugin/main.js', expected: true },
+		{ name: 'node_modules file in a custom config folder', path: '.config-alt/plugins/some-plugin/node_modules/foo/index.js', expected: true },
+		{ name: 'ordinary file in a custom config folder', path: '.config-alt/graph.json', expected: false },
+		{ name: 'plugin main.js under .obsidian when the config folder differs', path: '.obsidian/plugins/some-plugin/main.js', expected: false },
+	])('custom config folder, $name → $expected', ({ path, expected }) => {
+		expect(isHardDenylistedObsidianPath(path, '.config-alt')).toBe(expected);
 	});
 });

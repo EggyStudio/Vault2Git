@@ -18,13 +18,13 @@ export default class FitNotice {
 		}
 	}
 
-	// Helper methods to encapsulate deprecated noticeEl access
+	// messageEl is the element the deprecated noticeEl named (the same node since 1.8.7)
 	private addClasses(classes: string[]): void {
-		this.notice?.noticeEl.addClasses(classes);
+		this.notice?.messageEl.addClasses(classes);
 	}
 
 	private removeClasses(classes: string[]): void {
-		this.notice?.noticeEl.removeClasses(classes);
+		this.notice?.messageEl.removeClasses(classes);
 	}
 
 	mute(): void {
@@ -83,7 +83,7 @@ export default class FitNotice {
 		} else {
 			this.addClasses(["done"]);
 		}
-		setTimeout(() => this.notice?.hide(), duration);
+		window.setTimeout(() => this.notice?.hide(), duration);
 	}
 
 }

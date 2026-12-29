@@ -130,7 +130,7 @@ under Settings, then Vault2Git, then Cleanup.
 | Treat all frontmatter as empty, Ignored frontmatter properties | Counts a note with only frontmatter, or only the listed properties, as empty |
 | Minimum note age (days) | Deletes only empty notes unchanged for this many days |
 | Folder filter, Folders | Leaves the listed folders and their subfolders out of the cleanup, or cleans only inside them |
-| Deleted notes go to | The system trash, Obsidian's `.trash` folder, the setting under Files and links, or nowhere. Empty folders are removed directly |
+| Deleted notes go to | The setting under Files and links by default, or the system trash, Obsidian's `.trash` folder, or nowhere. Empty folders are removed directly |
 | Clean on startup | Runs the cleanup each time Obsidian starts |
 | Close empty tabs | Closes empty tabs after a cleanup started by hand |
 | Cleanup notices | Shows every notice, the errors alone, or none |

@@ -80,8 +80,7 @@ export default class FitPlugin extends Plugin {
 	// if settings not configured, open settings to let user quickly setup
 	// Note: this is not a stable feature and might be disabled at any point in the future
 	openPluginSettings() {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		const appWithSetting = this.app as any as {
+		const appWithSetting = this.app as unknown as {
 			setting: {
 				open(): void;
 				openTabById(id: string): SettingTab | null;
@@ -107,27 +106,22 @@ export default class FitPlugin extends Plugin {
 			return baseText;
 		}
 
-		const fragment = document.createDocumentFragment();
-		fragment.appendChild(document.createTextNode(baseText + ' '));
+		const fragment = createFragment();
+		fragment.append(baseText + ' ');
 
 		if (authSubtype === 'sso_required') {
 			const ssoUrl = error.details?.ssoUrl;
 			if (typeof ssoUrl === 'string') {
-				const link = document.createElement('a');
-				link.href = ssoUrl;
-				link.textContent = 'Authorize SSO';
-				fragment.appendChild(link);
+				fragment.append(createEl('a', { text: 'Authorize SSO', href: ssoUrl }));
 			}
 			return fragment;
 		}
 
 		// No subtype, an actual credentials problem. Offer a next step rather than
-		// just saying "check your token" with no way to act on it.
-		const settingsLink = document.createElement('a');
-		settingsLink.textContent = 'Open plugin settings';
-		settingsLink.classList.add('vault-git-link');
+		// a bare "check your token" with no way to act on it.
+		const settingsLink = createEl('a', { text: 'Open plugin settings', cls: 'vault-git-link' });
 		settingsLink.addEventListener('click', () => this.openPluginSettings());
-		fragment.appendChild(settingsLink);
+		fragment.append(settingsLink);
 
 		return fragment;
 	}
@@ -599,8 +593,8 @@ export default class FitPlugin extends Plugin {
 		}
 
 		// Check remote every X minutes (set in settings)
-		this.autoSyncIntervalId = window.setInterval(async () => {
-			await this.handleAutoSyncTimer();
+		this.autoSyncIntervalId = window.setInterval(() => {
+			void this.handleAutoSyncTimer();
 		}, this.settings.checkEveryXMinutes * 60 * 1000);
 	}
 
@@ -677,14 +671,14 @@ export default class FitPlugin extends Plugin {
 	}
 
 	async loadSettings() {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- untyped until normalized
-		let userSetting: any = await this.loadData();
+		// Untyped until normalized below
+		let userSetting: unknown = await this.loadData();
 		const imported = await this.importFromReplacedPlugins(userSetting);
 		if (imported) userSetting = imported.data;
-		const settings = Object.assign({}, DEFAULT_SETTINGS, userSetting);
+		const settings: Record<string, unknown> = { ...DEFAULT_SETTINGS, ...(userSetting as object | null) };
 		const settingsObj: FitSettings = (Object.keys(DEFAULT_SETTINGS) as Array<keyof FitSettings>).reduce(
 			(obj, key: keyof FitSettings) => {
-				if (settings.hasOwnProperty(key)) {
+				if (Object.prototype.hasOwnProperty.call(settings, key)) {
 					if (key === "cleanup") {
 						obj.cleanup = normalizeCleanupSettings(settings.cleanup);
 					}
@@ -695,7 +689,7 @@ export default class FitPlugin extends Plugin {
 						obj[key] = Boolean(settings[key]);
 					}
 					else {
-						obj[key] = settings[key];
+						(obj as unknown as Record<string, unknown>)[key] = settings[key];
 					}
 				}
 				return obj;
@@ -829,7 +823,7 @@ export default class FitPlugin extends Plugin {
 					const unmigrated = Object.keys(legacyRules).filter(path => !(parsed.ok && parsed.value[path]));
 					if (unmigrated.length > 0) {
 						new Notice(
-							'Vault2Git: could not move your old .obsidian/ sync settings to .fitattributes.json because the existing file is not fully valid. ' +
+							`Vault2Git: could not move your old ${this.app.vault.configDir}/ sync settings to .fitattributes.json because the existing file is not fully valid. ` +
 							`Fix it, then add { "format": "text" } entries for: ${unmigrated.join(', ')}`,
 							0
 						);
@@ -850,7 +844,7 @@ export default class FitPlugin extends Plugin {
 
 		await this.app.vault.adapter.write(FITATTRIBUTES_PATH, JSON.stringify(current, null, '\t'));
 		new Notice(
-			'Vault2Git: your .obsidian/ sync settings moved to .fitattributes.json (format: "text"). ' +
+			`Vault2Git: your ${this.app.vault.configDir}/ sync settings moved to .fitattributes.json (format: "text"). ` +
 			'Review it at your vault root, this is a compatibility migration, not necessarily the ideal long-term config.',
 			0
 		);
@@ -862,7 +856,8 @@ export default class FitPlugin extends Plugin {
 	// When adding a field: add it to parseLocalStore with a ?? default, add it to
 	// saveLocalStoreCallback, and add a round-trip assertion to the test.
 	async loadLocalStore() {
-		this.localStore = parseLocalStore(await this.loadData());
+		const data: unknown = await this.loadData();
+		this.localStore = parseLocalStore(data as Record<string, unknown> | null | undefined);
 	}
 
 	// allow saving of local stores property, passed in properties will override existing stored
@@ -876,7 +871,7 @@ export default class FitPlugin extends Plugin {
 	async saveSettings() {
 		await this.saveData(this.persistedData());
 		// update auto sync interval with new setting
-		this.startOrUpdateAutoSyncInterval();
+		await this.startOrUpdateAutoSyncInterval();
 		// sync settings to Fit class as well upon saving
 		this.fit.loadSettings(this.settings);
 		this.updateGithubConnection();

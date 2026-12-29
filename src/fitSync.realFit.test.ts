@@ -41,7 +41,7 @@ describe('FitSync', () => {
 	let remoteVault: FakeRemoteVault;
 	let localStoreState: LocalStores;
 	// Spies - MockInstance types inferred from method signatures
-	let consoleLogSpy: MockInstance<typeof console.log>;
+	let consoleLogSpy: MockInstance<typeof console.debug>;
 	let consoleErrorSpy: MockInstance<typeof console.error>;
 	let fitLoggerLogSpy: MockInstance<typeof fitLogger.log>;
 	let fitLoggerFlushSpy: MockInstance;
@@ -60,7 +60,7 @@ describe('FitSync', () => {
 		const fit = new Fit(
 			testSettings as FitSettings,
 			initialLocalStoreState,
-			{} as unknown as Vault,
+			{ configDir: ".obsidian" } as unknown as Vault,
 			pluginDir);
 		// Replace with fake implementations for testing
 		fit.localVault = localVault as any;
@@ -190,7 +190,7 @@ describe('FitSync', () => {
 		const consoleLogCapture: any[] = [];
 		const consoleErrorCapture: any[] = [];
 
-		consoleLogSpy = vi.spyOn(console, 'log').mockImplementation((...args) => {
+		consoleLogSpy = vi.spyOn(console, 'debug').mockImplementation((...args) => {
 			consoleLogCapture.push(['log', args]);
 		});
 		consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation((...args) => {
@@ -434,7 +434,7 @@ describe('FitSync', () => {
 			const settings = syncObsidianConfig === undefined
 				? { ...testSettings }
 				: { ...testSettings, syncObsidianConfig };
-			const fit = new Fit(settings as FitSettings, localStoreState, {} as unknown as Vault);
+			const fit = new Fit(settings as FitSettings, localStoreState, { configDir: ".obsidian" } as unknown as Vault);
 			fit.localVault = localVault as any;
 			fit.remoteVault = remoteVault as any;
 			const saveLocalStoreCallback = async (updates: Partial<LocalStores>) => {
@@ -1511,7 +1511,7 @@ describe('FitSync', () => {
 				const fit = new Fit(
 					testSettings as FitSettings,
 					makeLocalStore(),
-					{} as unknown as Vault,
+					{ configDir: ".obsidian" } as unknown as Vault,
 					'.obsidian/plugins/fit-dev'
 				);
 				fit.localShas['.obsidian/plugins/fit-dev/data.json'] = 'some-sha' as BlobSha;
@@ -1525,7 +1525,7 @@ describe('FitSync', () => {
 				const fit = new Fit(
 					testSettings as FitSettings,
 					makeLocalStore(),
-					{} as unknown as Vault,
+					{ configDir: ".obsidian" } as unknown as Vault,
 					'.obsidian/plugins/fit-dev'
 				);
 				const ownDataPath = '.obsidian/plugins/fit-dev/data.json';
@@ -1537,7 +1537,7 @@ describe('FitSync', () => {
 				const fit = new Fit(
 					testSettings as FitSettings,
 					makeLocalStore(),
-					{} as unknown as Vault,
+					{ configDir: ".obsidian" } as unknown as Vault,
 					'.obsidian/plugins/fit-dev'
 				);
 				const ownDataPath = '.obsidian/plugins/fit-dev/data.json';
@@ -1555,7 +1555,7 @@ describe('FitSync', () => {
 				const fit = new Fit(
 					testSettings as FitSettings,
 					makeLocalStore(),
-					{} as unknown as Vault,
+					{ configDir: ".obsidian" } as unknown as Vault,
 					'.obsidian/plugins/vault-git'
 				);
 				expect(fit.safeFieldDenylist('.obsidian/plugins/vault-git/data.json')).toBe(FIT_OWN_SETTINGS_DENYLIST);
@@ -1567,7 +1567,7 @@ describe('FitSync', () => {
 				const fit = new Fit(
 					testSettings as FitSettings,
 					makeLocalStore(),
-					{} as unknown as Vault,
+					{ configDir: ".obsidian" } as unknown as Vault,
 					'.obsidian/plugins/fit-dev'
 				);
 				fit.localShas['.obsidian/plugins/fit-dev/config.json'] = 'some-sha' as BlobSha;
@@ -1579,7 +1579,7 @@ describe('FitSync', () => {
 				const fit = new Fit(
 					testSettings as FitSettings,
 					makeLocalStore(),
-					{} as unknown as Vault
+					{ configDir: ".obsidian" } as unknown as Vault
 					// no pluginDir, ownDataPath stays null, so safeFieldDenylist(path) is null
 					// for this path; nothing marks it as FIT's own data specifically.
 				);
@@ -1597,7 +1597,7 @@ describe('FitSync', () => {
 				const fit = new Fit(
 					testSettings as FitSettings,
 					makeLocalStore(),
-					{} as unknown as Vault
+					{ configDir: ".obsidian" } as unknown as Vault
 					// no pluginDir, simulates old construction path
 				);
 				fit.localShas['.obsidian/plugins/fit-dev/data.json'] = 'some-sha' as BlobSha;
@@ -3423,7 +3423,7 @@ describe('FitSync', () => {
 			const fit = new Fit(
 				{ ...testSettings, pat: '' } as FitSettings,
 				localStoreState,
-				{} as unknown as Vault
+				{ configDir: ".obsidian" } as unknown as Vault
 			);
 
 			expect(fit.remoteVault.isConfigured).toBe(false);
@@ -3433,7 +3433,7 @@ describe('FitSync', () => {
 			const fit = new Fit(
 				{ ...testSettings, pat: '' } as FitSettings,
 				localStoreState,
-				{} as unknown as Vault
+				{ configDir: ".obsidian" } as unknown as Vault
 			);
 
 			await expect(fit.remoteVault.readFromSource()).rejects.toThrow('Remote vault is not configured');
@@ -3443,7 +3443,7 @@ describe('FitSync', () => {
 			const fit = new Fit(
 				{ ...testSettings, pat: 'token', owner: 'valid-owner' } as FitSettings,
 				localStoreState,
-				{} as unknown as Vault
+				{ configDir: ".obsidian" } as unknown as Vault
 			);
 			expect(fit.remoteVault.isConfigured).toBe(true);
 
@@ -3461,7 +3461,7 @@ describe('FitSync', () => {
 			const fit = new Fit(
 				initialSettings,
 				localStoreState,
-				{} as unknown as Vault
+				{ configDir: ".obsidian" } as unknown as Vault
 			);
 
 			expect(githubVault(fit).getOwner()).toBe('initial-owner');
@@ -3486,7 +3486,7 @@ describe('FitSync', () => {
 			const fit = new Fit(
 				initialSettings,
 				localStoreState,
-				{} as unknown as Vault
+				{ configDir: ".obsidian" } as unknown as Vault
 			);
 
 			expect(githubVault(fit).getOwner()).toBe('valid-owner');
@@ -3515,7 +3515,7 @@ describe('FitSync', () => {
 			const fit = new Fit(
 				initialSettings,
 				localStoreState,
-				{} as unknown as Vault
+				{ configDir: ".obsidian" } as unknown as Vault
 			);
 
 			const originalVault = fit.remoteVault;
@@ -3546,7 +3546,7 @@ describe('FitSync', () => {
 			const fit = new Fit(
 				{ ...DEFAULT_SETTINGS, ...v13settings },
 				localStoreState,
-				{} as unknown as Vault
+				{ configDir: ".obsidian" } as unknown as Vault
 			);
 
 			// Then: The remoteVault should be created with the correct owner etc.

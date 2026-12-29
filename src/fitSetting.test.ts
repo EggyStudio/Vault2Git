@@ -39,7 +39,7 @@ function findButtonByText(container: HTMLElement, buttonText: string): HTMLButto
 }
 
 describe('FitSettingTab - GitHub settings', () => {
-	let consoleLogSpy: MockInstance<typeof console.log>;
+	let consoleLogSpy: MockInstance<typeof console.debug>;
 	let consoleErrorSpy: MockInstance<typeof console.error>;
 	let mockLogger: FitLogger;
 
@@ -51,7 +51,7 @@ describe('FitSettingTab - GitHub settings', () => {
 		const consoleLogCapture: any[] = [];
 		const consoleErrorCapture: any[] = [];
 
-		consoleLogSpy = vi.spyOn(console, 'log').mockImplementation((...args) => {
+		consoleLogSpy = vi.spyOn(console, 'debug').mockImplementation((...args) => {
 			consoleLogCapture.push(['log', args]);
 		});
 		consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation((...args) => {

@@ -249,13 +249,13 @@ export class FitSync implements IFitSync {
 		// default, treating an empty remote ruleset as a disagreement was a real false-positive
 		// regression this gate exists to prevent.
 		const ruleBasedCandidates = Object.keys(remoteTreeSha).filter(path =>
-			path.startsWith('.obsidian/') &&
+			this.fit.isConfigPath(path) &&
 			!this.fit.isHardDenylistedPath(path) &&
 			(
 				(this.fit.resolveSyncFormat(path) === 'json' && this.fit.resolveScope(path) === 'subset') ||
 				(path in remoteFitAttributes &&
 					resolveSyncFormatPure(path, remoteFitAttributes) === 'json' &&
-					resolveScopePure(path, remoteFitAttributes) === 'subset')
+					resolveScopePure(path, remoteFitAttributes, this.fit.configDir) === 'subset')
 			)
 		);
 
@@ -265,7 +265,7 @@ export class FitSync implements IFitSync {
 		// below for the actual check. Bounded to paths whose remote SHA actually changed this
 		// sync and not already caught above.
 		const contentCheckCandidates = Object.keys(remoteTreeSha).filter(path =>
-			path.startsWith('.obsidian/') &&
+			this.fit.isConfigPath(path) &&
 			!this.fit.isHardDenylistedPath(path) &&
 			!ruleBasedCandidates.includes(path) &&
 			remoteTreeSha[path] !== this.fit.lastFetchedRemoteShas[path]
@@ -654,7 +654,7 @@ export class FitSync implements IFitSync {
 			// If file not in cache but exists on disk → treat as clash, save to _fit/
 			// If file not in cache and doesn't exist → safe to write directly
 			// Exception: mergedPaths, caller already read and merged local content, safe to write.
-			if (!this.fit.localShas.hasOwnProperty(change.path) && !mergedPaths?.has(change.path)) {
+			if (!Object.prototype.hasOwnProperty.call(this.fit.localShas, change.path) && !mergedPaths?.has(change.path)) {
 				// Not in cache - check if file exists using statPaths result
 				const stat = existenceMap.get(change.path);
 				if (stat === undefined) {
@@ -681,7 +681,7 @@ export class FitSync implements IFitSync {
 		for (const path of deleteFromLocalNonClashed) {
 			// SAFETY: Check if file is in cache before deleting
 			// If not in cache, we cannot verify it's safe to delete
-			if (!this.fit.localShas.hasOwnProperty(path)) {
+			if (!Object.prototype.hasOwnProperty.call(this.fit.localShas, path)) {
 				// Not in cache - check if file actually exists to determine appropriate action
 				// Use the existenceMap we already computed above
 				const stat = existenceMap.get(path);
@@ -946,7 +946,7 @@ export class FitSync implements IFitSync {
 		);
 
 		if (untrackNotices.length > 0) {
-			fitLogger.log('[FitSync] .obsidian/ path(s) removed from remote while locally unedited, leaving local file(s) in place', {
+			fitLogger.log('[FitSync] Config folder path(s) removed from remote while locally unedited, leaving local file(s) in place', {
 				paths: untrackNotices.map(c => c.path)
 			});
 		}
@@ -1535,7 +1535,7 @@ export class FitSync implements IFitSync {
 			this.fit.resetSyncScopedTracking(); // nothing carries over from the last sync
 			const pendingClashSet = new Set(this.fit.pendingClashes);
 			const reconcileCandidates = Object.keys(this.fit.lastFetchedRemoteShas).filter(path =>
-				path.startsWith(".obsidian/") &&
+				this.fit.isConfigPath(path) &&
 				!(path in this.fit.localShas) &&
 				!pendingClashSet.has(path)
 			);
@@ -2009,7 +2009,7 @@ export class FitSync implements IFitSync {
 			const errorMessage = error instanceof Error
 				? String(error) // Gets "ErrorType: message" which includes both type and message
 				: (error && typeof error === 'object' && 'message' in error)
-					? String((error as { message: unknown }).message)
+					? String(error.message)
 					// May result in '[object Object]' but it's the best we can do
 					: `Generic error: ${String(error)}`;
 			fitLogger.log('❌ [FitSync] Sync failed', { errorType: 'unknown', message: errorMessage });
@@ -2254,7 +2254,7 @@ export class FitSync implements IFitSync {
 			// sync, regardless of what format/scope it would default to.
 			const subsetScopePaths = new Set(
 				Object.keys(this.fit.lastFetchedRemoteShas).filter(path =>
-					path.startsWith('.obsidian/') &&
+					this.fit.isConfigPath(path) &&
 					!this.fit.isHardDenylistedPath(path) &&
 					this.fit.resolveSyncFormat(path) === 'json' &&
 					this.fit.resolveScope(path) === 'subset'

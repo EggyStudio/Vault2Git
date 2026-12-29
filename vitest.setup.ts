@@ -62,5 +62,32 @@ if (typeof globalThis.Option === 'undefined') {
 	} as unknown as typeof HTMLOptionElement;
 }
 
+// Obsidian puts its element helpers on the global scope. These cover the options the
+// plugin passes to them.
+type ElementInfo = { cls?: string | string[]; text?: string; href?: string; attr?: Record<string, string> };
+
+function obsidianCreateEl(tag: string, info?: ElementInfo | string): HTMLElement {
+	const el = document.createElement(tag);
+	const o: ElementInfo = typeof info === 'string' ? { cls: info } : (info ?? {});
+	const classes = Array.isArray(o.cls) ? o.cls : (o.cls ?? '').split(' ');
+	el.classList.add(...classes.filter(c => c !== ''));
+	if (o.text !== undefined) el.textContent = o.text;
+	if (o.href !== undefined) el.setAttribute('href', o.href);
+	for (const [key, value] of Object.entries(o.attr ?? {})) el.setAttribute(key, value);
+	return el;
+}
+
+Object.assign(globalThis, {
+	createEl: obsidianCreateEl,
+	createDiv: (info?: ElementInfo | string) => obsidianCreateEl('div', info),
+	createSpan: (info?: ElementInfo | string) => obsidianCreateEl('span', info),
+	createFragment: (callback?: (fragment: DocumentFragment) => void) => {
+		const fragment = document.createDocumentFragment();
+		callback?.(fragment);
+		return fragment;
+	},
+	activeDocument: document,
+});
+
 // Export empty object to make this a module (required for declare global)
 export {};

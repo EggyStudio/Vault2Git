@@ -92,10 +92,12 @@ export function resolveSyncFormat(path: string, rules: FitAttributesFile): FitAt
 }
 
 /** Pure form of Fit.resolveScope, see resolveSyncFormat above. */
-export function resolveScope(path: string, rules: FitAttributesFile): FitAttributeRule['scope'] | null {
+export function resolveScope(
+	path: string, rules: FitAttributesFile, configDir: string
+): FitAttributeRule['scope'] | null {
 	const configuredScope = rules[path]?.scope;
 	if (configuredScope) return configuredScope;
-	if (!path.startsWith(".obsidian/")) return "full";
+	if (!path.startsWith(`${configDir}/`)) return "full";
 	const format = resolveSyncFormat(path, rules);
 	if (format === "text") return "full";
 	if (format === "json") return "subset";

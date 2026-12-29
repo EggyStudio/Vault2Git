@@ -473,6 +473,7 @@ describe('FitPlugin.loadSettings, obsidianSyncRules migration', () => {
 		const plugin = makePlugin();
 		const writes: Record<string, string> = {};
 		plugin.app.vault = {
+			configDir: '.obsidian',
 			adapter: {
 				read: vi.fn(async (path: string) => {
 					if (path in reads) return reads[path];

@@ -87,6 +87,7 @@ export class FakeSecretStorage {
 }
 
 export class FakeObsidianVault {
+	readonly configDir = '.obsidian';
 	private filesOnDisk = new Map<string, ArrayBuffer>(); // path -> binary content
 	private vaultIndex = new Set<string>(); // Paths in vault index (non-hidden)
 

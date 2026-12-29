@@ -54,7 +54,7 @@ export const DEFAULT_CLEANUP_SETTINGS: CleanupSettings = {
 	minimumAgeDays: 0,
 	deleteEmptyNoteOnClose: false,
 	closeEmptyTabs: true,
-	trashDestination: 'system',
+	trashDestination: 'obsidian-option',
 	notifications: 'all',
 };
 

@@ -70,9 +70,11 @@ export class Fit {
 	// pulled) and are retried next sync, instead of being pushed as a local-only ADDED over remote
 	// if this sync's scan happens to read them.
 	private deferredTrackingForCurrentSync: Set<string> = new Set();
-
+	// The vault's config folder (Vault#configDir), usually ".obsidian" but configurable per vault
+	readonly configDir: string;
 
 	constructor(setting: FitSettings, localStores: LocalStores, vault: Vault, pluginDir?: string) {
+		this.configDir = vault.configDir;
 		this.localVault = new LocalVault(vault);
 		if (pluginDir) {
 			this.ownDataPath = `${pluginDir}/data.json`;
@@ -175,7 +177,7 @@ export class Fit {
 			return false;
 		}
 
-		if (path.startsWith(".obsidian/")) {
+		if (this.isConfigPath(path)) {
 			// Tracked purely by git content presence, never a local toggle, orthogonal
 			// to isEligibleForTracking below (a path can be fully eligible and still not
 			// tracked yet).
@@ -224,7 +226,7 @@ export class Fit {
 	 *   `null` otherwise.
 	 */
 	resolveScope(path: string): FitAttributeRule['scope'] | null {
-		return resolveScopePure(path, this.fitAttributes);
+		return resolveScopePure(path, this.fitAttributes, this.configDir);
 	}
 
 	/**
@@ -255,13 +257,18 @@ export class Fit {
 	 * ordinary tracked files have no such ambiguity, remote deletion just means deletion.
 	 */
 	isGitMaskTrackedPath(path: string): boolean {
-		return path.startsWith(".obsidian/") && this.shouldSyncPath(path);
+		return this.isConfigPath(path) && this.shouldSyncPath(path);
+	}
+
+	/** Whether `path` lies in the config folder (`Vault#configDir`, usually `.obsidian/`). */
+	isConfigPath(path: string): boolean {
+		return path.startsWith(`${this.configDir}/`);
 	}
 
 	/** Path-level hard denylist, see src/util/protectedPaths.ts for the "why". */
 	isHardDenylistedPath(path: string): boolean {
-		if (!this.syncObsidianConfig && path.startsWith(".obsidian/")) return true;
-		return isHardDenylistedObsidianPath(path);
+		if (!this.syncObsidianConfig && this.isConfigPath(path)) return true;
+		return isHardDenylistedObsidianPath(path, this.configDir);
 	}
 
 	/** Replaces the parsed .fitattributes.json content used by shouldSyncPath's format gate. */
@@ -283,10 +290,10 @@ export class Fit {
 	): { trackedSyncing: string[]; hardDenylisted: string[]; trackedUnconfigured: string[]; untracked: string[] } {
 		const candidates = new Set<string>();
 		for (const path of Object.keys(currentLocalState)) {
-			if (path.startsWith(".obsidian/")) candidates.add(path);
+			if (this.isConfigPath(path)) candidates.add(path);
 		}
 		for (const path of Object.keys(remoteState)) {
-			if (path.startsWith(".obsidian/")) candidates.add(path);
+			if (this.isConfigPath(path)) candidates.add(path);
 		}
 
 		const trackedSyncing: string[] = [];
@@ -331,10 +338,10 @@ export class Fit {
 	trackedObsidianPaths(): string[] {
 		const paths = new Set<string>();
 		for (const path of Object.keys(this.localShas)) {
-			if (path.startsWith(".obsidian/")) paths.add(path);
+			if (this.isConfigPath(path)) paths.add(path);
 		}
 		for (const path of Object.keys(this.lastFetchedRemoteShas)) {
-			if (path.startsWith(".obsidian/")) paths.add(path);
+			if (this.isConfigPath(path)) paths.add(path);
 		}
 		return [...paths];
 	}
@@ -411,7 +418,7 @@ export class Fit {
 				this.fitAttributesWarning = messages.length > 0 ? messages.join('\n') : null;
 				this.setFitAttributes(parsed.value);
 			} else {
-				const message = `.fitattributes.json is malformed, no .obsidian/ paths will sync until it's fixed (${parsed.error})`;
+				const message = `.fitattributes.json is malformed, no ${this.configDir}/ paths will sync until it's fixed (${parsed.error})`;
 				fitLogger.log(`[Fit] ${message}`);
 				this.setFitAttributes({});
 				this.fitAttributesWarning = message;

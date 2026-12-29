@@ -32,3 +32,12 @@ carries, are kept in `docs/UPSTREAM-LICENSE.md` and at the head of the bundle. T
 sources are wrapped at 100 columns, and a test holds them there along with the marks the style
 rules bar. FIT's end-to-end suite, which ran a desktop Obsidian through WebdriverIO, is not carried
 over, and the unit tests run on Linux, Windows and macOS on every push.
+
+Version 1.0.1 answers the automated review of the community directory. The config folder is read
+from `Vault#configDir` instead of being taken as `.obsidian`, so the denylist, the sync rules and
+the scan also hold in a vault whose config folder has another name. The cleanup sends deleted notes
+where the setting under Files and links says by default, and a target imported from File Cleaner
+Redux is kept. Timers run on `window`, promises are awaited or marked as left to run, the debug log
+mirrors to `console.debug`, and the notices build their text with Obsidian's DOM helpers. A file
+deleted on another device is still removed outright, since a copy in `.trash` would sync back as a
+new file and the history in Git keeps its content.

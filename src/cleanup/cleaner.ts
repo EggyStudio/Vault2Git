@@ -200,6 +200,7 @@ export async function executePlan(app: App, plan: CleanupPlan, settings: Cleanup
 	for (const folder of plan.folders) {
 		try {
 			// Checked empty on disk, so nothing is lost; force=false refuses hidden children.
+			// Not trashed, since an empty folder holds nothing to restore.
 			await app.vault.delete(folder, false);
 			outcome.removedFolders++;
 		} catch {

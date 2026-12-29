@@ -78,10 +78,11 @@ export class FitStatusModal extends Modal {
 			contentEl.createEl('p', { text: scanNote, cls: 'fit-scan-note' });
 		}
 
-		const hasObsidianItems = sections.some(s => s.items.some(i => i.path.startsWith('.obsidian/')));
+		const configPrefix = `${this.app.vault.configDir}/`;
+		const hasObsidianItems = sections.some(s => s.items.some(i => i.path.startsWith(configPrefix)));
 		if (!hasObsidianItems) {
 			const infoP = contentEl.createEl('p', { cls: 'fit-info-note' });
-			infoP.createEl('code', { text: '.obsidian/' });
+			infoP.createEl('code', { text: configPrefix });
 			infoP.createSpan({ text: ' files start being tracked once their content exists in your GitHub repo, but a tracked file only actually syncs once you add a ' });
 			infoP.createEl('code', { text: '.fitattributes.json' });
 			infoP.createSpan({ text: ' entry (format: "text") for it at your vault root.' });

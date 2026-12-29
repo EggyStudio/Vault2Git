@@ -330,7 +330,7 @@ export function compareFileStates(
 	storedShaMap: FileStates
 ): FileChange[] {
 	const getValueOrNull = <T>(obj: Record<string, T>, key: string): T | null =>
-		obj.hasOwnProperty(key) ? obj[key] : null;
+		Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : null;
 
 	const determineChangeType = (
 		currentSha: BlobSha | null,

@@ -22,7 +22,7 @@ export function pluginsDirOf(pluginDir: string): string {
 
 /** True when data.json is missing or holds nothing worth keeping. */
 export function isEmptyPluginData(data: unknown): boolean {
-	return data === null || data === undefined || typeof data !== 'object' || Object.keys(data as object).length === 0;
+	return data === null || data === undefined || typeof data !== 'object' || Object.keys(data).length === 0;
 }
 
 /** Reads another plugin's data.json; null when it is absent or not a JSON object. */

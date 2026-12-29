@@ -65,8 +65,8 @@ function containsPrunedComponent(path: string): boolean {
  * Path-scoped rather than part of PRUNED_PATH_COMPONENTS: that set matches a component
  * anywhere in the vault, and node_modules is a legitimate folder name outside a plugin dir.
  */
-function shouldPruneScanFolder(path: string): boolean {
-	return containsPrunedComponent(path) || isPluginNodeModulesRoot(path);
+function shouldPruneScanFolder(path: string, configDir: string): boolean {
+	return containsPrunedComponent(path) || isPluginNodeModulesRoot(path, configDir);
 }
 
 /** The paths Obsidian's index (vault.getFiles()/getAllFolders()) knows about. */
@@ -103,10 +103,11 @@ interface UnindexedScanResult {
  */
 async function scanUnindexedPaths(
 	adapter: DataAdapter,
-	index: VaultIndex
+	index: VaultIndex,
+	configDir: string
 ): Promise<UnindexedScanResult> {
 	const scan: UnindexedScanResult = { unindexedPaths: [], ignoredPaths: [], skippedPaths: [], unlistablePaths: [] };
-	await collectUnindexedInDir(adapter, index, '/', scan);
+	await collectUnindexedInDir(adapter, index, configDir, '/', scan);
 	return scan;
 }
 
@@ -119,6 +120,7 @@ function isHiddenPath(path: string): boolean {
 async function collectUnindexedInDir(
 	adapter: DataAdapter,
 	index: VaultIndex,
+	configDir: string,
 	dir: string,
 	scan: UnindexedScanResult,
 	visited = new Set<string>()
@@ -171,7 +173,7 @@ async function collectUnindexedInDir(
 		}
 	}
 
-	const [pruned, candidates] = partition(listing.folders, shouldPruneScanFolder);
+	const [pruned, candidates] = partition(listing.folders, folder => shouldPruneScanFolder(folder, configDir));
 	scan.skippedPaths.push(...pruned);
 	// A hidden folder is never in the index, so it is always walked; a non-hidden one only
 	// if the index has it (a real folder that may hold hidden files).
@@ -183,7 +185,7 @@ async function collectUnindexedInDir(
 	scan.skippedPaths.push(...ignored);
 
 	await Promise.all(
-		walked.map(folder => collectUnindexedInDir(adapter, index, folder, scan, visited))
+		walked.map(folder => collectUnindexedInDir(adapter, index, configDir, folder, scan, visited))
 	);
 }
 
@@ -321,7 +323,7 @@ export class LocalVault implements IVault<"local"> {
 			const scanResult = await scanUnindexedPaths(this.vault.adapter, {
 				files: new Set(vaultIndexPaths),
 				folders: new Set(this.vault.getAllFolders().map(f => f.path)),
-			});
+			}, this.vault.configDir);
 			unindexedPaths = scanResult.unindexedPaths;
 			orphanedScanPrefixes = scanResult.skippedPaths;
 			unlistablePaths = scanResult.unlistablePaths;
@@ -440,7 +442,7 @@ export class LocalVault implements IVault<"local"> {
 			if (result.status === 'fulfilled') {
 				shaEntries.push(result.value);
 			} else {
-				let error = result.reason;
+				let error: unknown = result.reason;
 				const fileSize = fileSizeMap.get(path);
 
 				// For large files, augment error with size context
@@ -728,7 +730,8 @@ export class LocalVault implements IVault<"local"> {
 			assertInsideVault(path);
 			const file = this.vault.getAbstractFileByPath(path);
 			if (file && file instanceof TFile) {
-				// File is in vault index - use standard deletion
+				// Mirrors a remote deletion, so it skips the trash. A copy moved to .trash
+				// would sync back as a new file, and the Git history keeps the content.
 				await this.vault.delete(file);
 				return {path, type: "REMOVED"};
 			} else if (file instanceof TFolder) {
@@ -774,7 +777,7 @@ export class LocalVault implements IVault<"local"> {
 		const suspiciousWrites: Array<{remote: string, local: string, pattern: string}> = [];
 
 		for (const {path: remotePath} of filesToWrite) {
-			if (!/[^\x00-\x7F]/.test(remotePath)) continue;
+			if (!/[\u0080-\uFFFF]/.test(remotePath)) continue;
 			if (this.vault.getAbstractFileByPath(remotePath)) continue;
 			for (const match of findSuspiciousCorrespondences(remotePath, allExistingPaths)) {
 				suspiciousWrites.push({ remote: match.candidate, local: match.existing, pattern: match.pattern });

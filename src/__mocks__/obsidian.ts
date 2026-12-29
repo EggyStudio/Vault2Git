@@ -39,6 +39,7 @@ export class TFolder {
 }
 
 export class Vault {
+	configDir = '.obsidian';
 	readBinary = vi.fn();
 	cachedRead = vi.fn();
 }
@@ -62,12 +63,14 @@ export class Plugin extends Component {
 }
 
 export class Notice {
-	noticeEl: HTMLElement & { addClasses: (classes: string[]) => void; removeClasses: (classes: string[]) => void };
+	// Obsidian sets both names to the same element
+	messageEl: HTMLElement & { addClasses: (classes: string[]) => void; removeClasses: (classes: string[]) => void };
+	noticeEl: Notice['messageEl'];
 	constructor(_message: string, _duration?: number) {
 		const el = enhanceElement(document.createElement('div'));
 		(el as any).addClasses = vi.fn();
 		(el as any).removeClasses = vi.fn();
-		this.noticeEl = el as any;
+		this.messageEl = this.noticeEl = el as any;
 	}
 	setMessage = vi.fn();
 	hide = vi.fn();
@@ -116,6 +119,10 @@ function enhanceElement<T extends HTMLElement>(el: T): T {
 
 	enhanced.createDiv = (opts?: { cls?: string; attr?: Record<string, string>; text?: string }) => {
 		return enhanced.createEl('div', opts);
+	};
+
+	enhanced.createSpan = (opts?: { cls?: string; attr?: Record<string, string>; text?: string }) => {
+		return enhanced.createEl('span', opts);
 	};
 
 	enhanced.empty = () => { el.innerHTML = ''; return enhanced; };

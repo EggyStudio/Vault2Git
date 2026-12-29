@@ -187,7 +187,7 @@ export class RemoteGitHubVault implements IRemoteVault {
 					detailMessage = await this.checkRepoExists()
 						? `Branch '${this.branch}' not found on repository '${this.owner}/${this.repo}'`
 						: `Repository '${this.owner}/${this.repo}' not found`;
-				} catch (_repoError) {
+				} catch {
 					// checkRepoExists failed (403, network, etc.) - use generic message
 					detailMessage = `Repository '${this.owner}/${this.repo}' or branch '${this.branch}' not found`;
 				}
@@ -743,7 +743,7 @@ export class RemoteGitHubVault implements IRemoteVault {
 			}
 			if (result.status !== 'rejected') return;
 
-			const error = result.reason;
+			const error: unknown = result.reason;
 			const errorObj = error as { status?: number; message?: string };
 			const status = errorObj.status;
 

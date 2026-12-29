@@ -2,7 +2,7 @@ import { base64ToArrayBuffer, arrayBufferToBase64, TFile, Vault, AbstractInputSu
 import { Base64Content, Content, FileContent } from "./contentEncoding";
 
 export function contentToArrayBuffer(content: Base64Content): ArrayBuffer {
-	return base64ToArrayBuffer(content as string);
+	return base64ToArrayBuffer(content);
 }
 
 export function arrayBufferToContent(buffer: ArrayBuffer): Base64Content {

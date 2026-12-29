@@ -296,7 +296,7 @@ describe('executePlan', () => {
 	it('should remove notes before folders and keep going past failures', async () => {
 		const { app, mocks, file, folder } = fakeApp({ files: { 'A/n.md': '' }, folders: ['B'] });
 		const order: string[] = [];
-		mocks.vault.trash.mockImplementation(async (f: TFile | TFolder) => { order.push(f.path); });
+		mocks.fileManager.trashFile.mockImplementation(async (f: TFile) => { order.push(f.path); });
 		mocks.vault.delete.mockImplementation(async (f: TFile | TFolder) => {
 			order.push(f.path);
 			if (f.path === 'B') throw new Error('busy');
@@ -360,8 +360,8 @@ describe('VaultCleaner', () => {
 		await cleaner.onLayoutChange();
 		leaves.length = 0;
 		await cleaner.onLayoutChange();
-		expect(mocks.vault.trash).toHaveBeenCalledTimes(1);
-		expect(mocks.vault.trash).toHaveBeenCalledWith(file('n.md'), true);
+		expect(mocks.fileManager.trashFile).toHaveBeenCalledTimes(1);
+		expect(mocks.fileManager.trashFile).toHaveBeenCalledWith(file('n.md'));
 	});
 
 	it('given on-close deletion off, should keep closed empty notes', async () => {
@@ -371,7 +371,7 @@ describe('VaultCleaner', () => {
 		await cleaner.onLayoutChange();
 		leaves.length = 0;
 		await cleaner.onLayoutChange();
-		expect(mocks.vault.trash).not.toHaveBeenCalled();
+		expect(mocks.fileManager.trashFile).not.toHaveBeenCalled();
 	});
 
 	it('given a note renamed before its tab closed, should leave it alone', async () => {
@@ -382,6 +382,6 @@ describe('VaultCleaner', () => {
 		mocks.vault.getAbstractFileByPath.mockReturnValue(null);
 		leaves.length = 0;
 		await cleaner.onLayoutChange();
-		expect(mocks.vault.trash).not.toHaveBeenCalled();
+		expect(mocks.fileManager.trashFile).not.toHaveBeenCalled();
 	});
 });

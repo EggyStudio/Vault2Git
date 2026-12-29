@@ -22,7 +22,7 @@
  */
 export function toAsciiPattern(path: string): string {
 	// Replace each run of non-ASCII (char code >= 128) with a single "*"
-	return path.replace(/[^\x00-\x7F]+/g, '*');
+	return path.replace(/[\u0080-\uFFFF]+/g, '*');
 }
 
 /**

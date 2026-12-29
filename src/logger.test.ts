@@ -50,7 +50,7 @@ function stripTimestamps(content: string): string {
 
 describe('Logger', () => {
 	beforeEach(() => {
-		vi.spyOn(console, 'log').mockImplementation(() => {});
+		vi.spyOn(console, 'debug').mockImplementation(() => {});
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 	});
 
@@ -557,7 +557,7 @@ describe('Logger', () => {
 
 describe('FitLogger', () => {
 	beforeEach(() => {
-		vi.spyOn(console, 'log').mockImplementation(() => {});
+		vi.spyOn(console, 'debug').mockImplementation(() => {});
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 	});
 

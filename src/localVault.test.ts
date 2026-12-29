@@ -35,6 +35,7 @@ describe('LocalVault', () => {
 	let mockVault: {
 		[K in keyof Omit<MockVault, 'adapter'>]: Mock;
 	} & {
+		configDir: string;
 		adapter: {
 			stat: Mock;
 			mkdir: Mock;
@@ -43,11 +44,12 @@ describe('LocalVault', () => {
 			remove: Mock;
 		};
 	};
-	let consoleLogSpy: MockInstance<typeof console.log>;
+	let consoleLogSpy: MockInstance<typeof console.debug>;
 	let consoleErrorSpy: MockInstance<typeof console.error>;
 
 	beforeEach(() => {
 		mockVault = {
+			configDir: '.obsidian',
 			getFiles: vi.fn(),
 			getAllFolders: vi.fn().mockReturnValue([]), // Default: no folders in the index
 			read: vi.fn(),
@@ -70,7 +72,7 @@ describe('LocalVault', () => {
 		};
 
 		// Suppress console noise during tests
-		consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+		consoleLogSpy = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
 		consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 	});
 

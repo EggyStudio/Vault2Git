@@ -247,7 +247,7 @@ export class FileContent {
 			const text = new TextDecoder('utf-8', { fatal: true }).decode(this.rawBytes);
 			// cache it back
 			this.content = { encoding: 'plaintext', content: Content.asPlainText(text) };
-			return this.content.content as PlainTextContent;
+			return this.content.content;
 		}
 		return Content.decodeFromBase64(this.toBase64());
 	}

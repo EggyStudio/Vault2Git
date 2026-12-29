@@ -29,7 +29,7 @@ describe('normalizeCleanupSettings', () => {
 
 	it('should replace unknown choices', () => {
 		const result = normalizeCleanupSettings({ trashDestination: 'shredder', folderFilterMode: 'some', notifications: 'loud' });
-		expect(result.trashDestination).toBe('system');
+		expect(result.trashDestination).toBe('obsidian-option');
 		expect(result.folderFilterMode).toBe('exclude');
 		expect(result.notifications).toBe('all');
 	});

@@ -166,14 +166,14 @@ export class Logger {
 			message = `[${timestamp}] ${tag}`;
 		}
 
-		// Always log to console for desktop users (defensive)
+		// Mirror to the console at debug level, which the developer console hides by default
 		try {
 			if (data !== undefined) {
-				console.log(tag, data);
+				console.debug(tag, data);
 			} else {
-				console.log(tag);
+				console.debug(tag);
 			}
-		} catch (_e) {
+		} catch {
 			// Ignore console errors (e.g., if console is overridden or unavailable)
 		}
 
@@ -188,7 +188,7 @@ export class Logger {
 		// Schedule async write (debounced)
 		if (!this.writeScheduled) {
 			this.writeScheduled = true;
-			setTimeout(() => this.flushToFile(), 100);
+			window.setTimeout(() => void this.flushToFile(), 100);
 		}
 	}
 
@@ -206,7 +206,7 @@ export class Logger {
 			// Try to at least report to console that logging failed
 			try {
 				console.error(`[Logger] FATAL: Logging failed for tag "${tag}". Data:`, data, 'Error:', e);
-			} catch (_consoleError) {
+			} catch {
 				// If even console fails, give up silently
 			}
 		}
@@ -263,7 +263,7 @@ export class Logger {
 			// After the async operation, check if new logs have been buffered.
 			if (this.logBuffer.length > 0) {
 				// If so, schedule another flush. The lock remains held.
-				setTimeout(() => this.flushToFile(), 100);
+				window.setTimeout(() => void this.flushToFile(), 100);
 			} else {
 				// If the buffer is empty, the work is done. Release the lock.
 				this.writeScheduled = false;

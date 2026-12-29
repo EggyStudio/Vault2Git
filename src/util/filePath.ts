@@ -187,7 +187,7 @@ export const FilePath = {
 			path,
 			isNfc: path === nfc,
 			isNfd: path === nfd,
-			hasNonAscii: /[^\x00-\x7F]/.test(path),
+			hasNonAscii: /[\u0080-\uFFFF]/.test(path),
 			charLength: path.length,
 			byteLength: new TextEncoder().encode(path).length
 		};
@@ -223,7 +223,7 @@ export function detectNormalizationIssues(paths: string[], source: string): { nf
 	}> = [];
 
 	for (const path of paths) {
-		const hasNonAscii = /[^\x00-\x7F]/.test(path);
+		const hasNonAscii = /[\u0080-\uFFFF]/.test(path);
 		if (hasNonAscii) {
 			const nfc = path.normalize('NFC');
 			const nfd = path.normalize('NFD');
