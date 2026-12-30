@@ -5,6 +5,15 @@ repository keeps under `.github/assets/readings` as WebP files named by their da
 in that folder's `captions.md`. The days before this repository existed are the history of
 [FIT](https://github.com/joshuakto/fit), kept in its own repository.
 
+## 2026-12-30
+
+Vault2Git is in Obsidian's community directory, and the README now says to install it from Settings,
+Community plugins, Browse. In version 1.0.2 the cat beside the text of a notice is no longer cut off
+at its lower edge. Since Obsidian 1.8.7 the classes of a notice sit on its inner message, which is
+only as tall as its text, so a one-line notice was lower than the 24 pixel icon and clipped it. The
+message clips nothing now, and the icon is centred on it with a margin, which leaves the transform
+to the animations that spin, shake or bounce it.
+
 ## 2026-12-29
 
 Version 1.0.0, the first release, joins the sync of FIT 1.5.0 and the empty folder cleanup of File

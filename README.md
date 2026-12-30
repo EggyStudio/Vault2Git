@@ -16,12 +16,10 @@ is the way back from a setting that was wrong.
 
 ## Installing it
 
-Vault2Git is not in Obsidian's community directory yet. Each release of this repository carries
-`main.js`, `manifest.json` and `styles.css`, which go into `<vault>/.obsidian/plugins/vault-git/`
-on every device. On Android that folder lies inside the vault folder picked in Obsidian. After a
-restart the plugin is turned on under Settings, then Community plugins. Its id is `vault-git`.
-[BRAT](https://github.com/TfTHacker/obsidian42-brat) installs it from the releases of this
-repository as well and keeps it updated.
+Vault2Git is in Obsidian's [community directory](https://community.obsidian.md/plugins/vault-git).
+In Obsidian, open Settings, then Community plugins, Browse, search for Vault2Git, install it and
+turn it on. Its id is `vault-git`. Each device installs it on its own, since a sync leaves plugin
+code out.
 
 To run a build of your own instead, from this repository into a vault:
 

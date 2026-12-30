@@ -81,54 +81,44 @@
     border-radius: 50%; /* Make the image circular */
 }
 
+/* Since Obsidian 1.8.7 the classes sit on the inner .notice-message, which is only as tall as its
+   text, so a one-line notice is shorter than the icon. Nothing here clips: the icon spills into the
+   padding of .notice. It is centred with a negative margin, so the animations below can own the
+   transform without moving it. */
 .fit-notice {
     padding-left: 32px;
-    position: relative; /* Set position to relative */
-    overflow: hidden;
+    position: relative;
 }
 
-.fit-notice.static::after {
-    content: var(--gray-cat); /* Add content to pseudo-element */
-    position: absolute; /* Set position to absolute */
-    width: 24px; /* Set width of the pseudo-element */
-    height: 24px; /* Set height of the pseudo-element */
-    top: 47%; /* Position at the center vertically */
-    left: 5.7%; /* Position at the center horizontally */
-    transform: translate(-50%, -50%); /* Center the pseudo-element */
+.fit-notice:is(.static, .error, .loading, .done)::after {
+    content: var(--gray-cat);
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    top: 50%;
+    left: 0;
+    margin-top: -12px;
 }
 
 .fit-notice.error::after {
-    content: var(--gray-cat); /* Add content to pseudo-element */
-    position: absolute; /* Set position to absolute */
-    width: 24px; /* Set width of the pseudo-element */
-    height: 24px; /* Set height of the pseudo-element */
-    top: 47%; /* Position at the center vertically */
-    left: 5.7%; /* Position at the center horizontally */
     /* forwards keeps the state of the last keyframe */
     animation: shake 0.5s forwards;
 }
 
 @keyframes shake {
     0%, 100% {
-        transform: translate(-50%, -50%) rotate(0);
+        transform: rotate(0);
     }
     10%, 30%, 50%, 70%, 90% {
-        transform: translate(-50%, -50%) rotate(-10deg);
+        transform: rotate(-10deg);
     }
     20%, 40%, 60%, 80% {
-        transform: translate(-50%, -50%) rotate(10deg);
+        transform: rotate(10deg);
     }
 }
 
 .fit-notice.loading::after {
-    content: var(--gray-cat); /* Add content to pseudo-element */
-    position: absolute; /* Set position to absolute */
-    width: 24px; /* Set width of the pseudo-element */
-    height: 24px; /* Set height of the pseudo-element */
-    top: 15%; /* Position at the center vertically */
-    left: 2%; /* Position at the center horizontally */
-    transform: translate(-50%, -50%); /* Center the pseudo-element */
-    animation: spin-notice 2s linear infinite; /* Apply spinning animation to the icon */
+    animation: spin-notice 2s linear infinite;
 }
 
 @keyframes spin-notice {
@@ -141,14 +131,7 @@
 }
 
 .fit-notice.done::after {
-    content: var(--gray-cat); /* Add content to pseudo-element */
-    position: absolute; /* Set position to absolute */
-    width: 24px; /* Set width of the pseudo-element */
-    height: 24px; /* Set height of the pseudo-element */
-    top: 15%; /* Position at the center vertically */
-    left: 2%; /* Position at the center horizontally */
-    transform: translate(-50%, -50%); /* Center the pseudo-element */
-    animation: jump 2s linear infinite; /* Apply spinning animation to the icon */
+    animation: jump 2s linear infinite;
 }
 
 @keyframes jump {

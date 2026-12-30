@@ -1,6 +1,6 @@
 {
 	"name": "vault-git",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Sync your vault with a GitHub repository on mobile and desktop, and clean up empty folders and files.",
 	"main": "main.js",
 	"type": "module",
